@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>feelssafe — Tempat suaramu aman</title>
-<link rel="icon" type="image/png" href="logo.png">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Nunito:wght@400;600;700&display=swap">
 <style>
 :root{
@@ -54,10 +53,13 @@ body{
   transition:background-color .35s ease, color .35s ease;
 }
 
-/* --- 1. SPLASH VIDEO OVERLAY --- */
+/* --- 1. RESPONSIVE SPLASH VIDEO OVERLAY (PC & MOBILE) --- */
 #video-splash{
   position:fixed;
   inset:0;
+  width:100vw;
+  height:100vh;
+  height:100dvh; /* Menyesuaikan tinggi layar browser HP secara akurat */
   z-index:9999;
   background:#0e1924;
   display:flex;
@@ -77,12 +79,13 @@ body{
   width:100%;
   height:100%;
   object-fit:cover;
+  object-position:center center;
   z-index:1;
 }
 .splash-backdrop{
   position:absolute;
   inset:0;
-  background:rgba(15, 27, 40, 0.35);
+  background:rgba(15, 27, 40, 0.32);
   z-index:2;
 }
 .splash-center{
@@ -107,6 +110,13 @@ body{
 .enter-btn:hover{
   transform:scale(1.06);
   background:#f4b6c8;
+}
+
+@media (max-width:768px){
+  .enter-btn{
+    padding:.85rem 2.3rem;
+    font-size:1.05rem;
+  }
 }
 
 /* --- TYPOGRAPHY & LAYOUT --- */
@@ -137,19 +147,7 @@ nav{
   gap:1rem;
   flex-wrap:wrap;
 }
-.brand{
-  font:700 1.5rem Fraunces,Georgia,serif;
-  text-decoration:none;
-  color:var(--ink);
-  display:flex;
-  align-items:center;
-  gap:.55rem;
-}
-.brand img{
-  height:32px;
-  width:auto;
-  display:block;
-}
+.brand{font:700 1.5rem Fraunces,Georgia,serif;text-decoration:none;color:var(--ink)}
 nav ul{display:flex;gap:1.1rem;list-style:none;margin:0;padding:0;flex-wrap:wrap;align-items:center}
 nav ul a{color:var(--muted);text-decoration:none;font-size:.95rem;font-weight:600}
 nav ul a:hover{color:var(--link)}
@@ -315,11 +313,9 @@ main,footer{position:relative;z-index:1}
 </head>
 <body>
 
-<!-- 1. VIDEO SPLASH SCREEN -->
+<!-- 1. VIDEO SPLASH SCREEN (OTOMATIS MEMILIH VIDEO MOBILE ATAU PC) -->
 <div id="video-splash" role="dialog" aria-label="Intro Video">
-  <video id="intro-video" autoplay loop muted playsinline>
-    <source src="intro.mp4" type="video/mp4">
-  </video>
+  <video id="intro-video" autoplay loop muted playsinline></video>
   <div class="splash-backdrop"></div>
   <div class="splash-center">
     <button id="enter-site-btn" class="enter-btn" data-i18n="enter_btn">Masuk</button>
@@ -339,10 +335,7 @@ main,footer{position:relative;z-index:1}
 </div>
 
 <header><nav>
-  <a class="brand" href="#beranda">
-    <img src="logo.png" alt="">
-    <span>feelssafe</span>
-  </a>
+  <a class="brand" href="#beranda">feelssafe</a>
   <ul>
     <li><a href="#kenali" data-i18n="nav_kenali">Kenali</a></li>
     <li><a href="#kasus" data-i18n="nav_kasus">Cari Kasus</a></li>
@@ -359,8 +352,20 @@ main,footer{position:relative;z-index:1}
 
 <main>
 <section class="hero" id="beranda">
-  <!-- LOGO GAMBAR DARI logo.png -->
-  <img src="logo.png" alt="Logo feelssafe" class="logo">
+  <svg class="logo" viewBox="0 0 140 140" role="img" aria-label="Logo feelssafe">
+    <defs>
+      <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="var(--accent)"/>
+        <stop offset="100%" stop-color="#d0668c"/>
+      </linearGradient>
+    </defs>
+    <circle cx="70" cy="70" r="64" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <circle cx="70" cy="70" r="54" fill="var(--soft)" opacity="0.6"/>
+    <path d="M70 24 L104 38 V68 C104 91 89 109 70 116 C51 109 36 91 36 68 V38 Z" fill="url(#shieldGrad)"/>
+    <path d="M70 88 C70 88 50 74 50 60 C50 53 55 48 61 48 C65 48 68 50 70 53 C72 50 75 48 79 48 C85 48 90 53 90 60 C90 74 70 88 70 88 Z" fill="#ffffff"/>
+    <circle cx="94" cy="34" r="3" fill="#f7d98c"/>
+    <circle cx="44" cy="96" r="2.5" fill="#a9d6b9"/>
+  </svg>
 
   <h1 data-i18n="hero_title">Tempat Suaramu Merasa Aman</h1>
   <p data-i18n="hero_desc">feelssafe adalah ruang yang aman dan nyaman bagi korban atau saksi cyberbullying untuk melaporkan kejadian yang dialami, dengan menjaga privasi pelapor.</p>
@@ -407,7 +412,6 @@ main,footer{position:relative;z-index:1}
   </div>
 </section>
 
-<!-- 3. PENCARIAN KASUS CYBERBULLYING -->
 <section id="kasus">
   <h2 data-i18n="kasus_title">Telusuri Kasus Cyberbullying</h2>
   <p class="lead" data-i18n="kasus_lead">Pelajari dan cari referensi kasus cyberbullying yang pernah terjadi dari portal berita terpercaya maupun jurnal akademik.</p>
@@ -495,7 +499,6 @@ main,footer{position:relative;z-index:1}
   </form>
 </section>
 
-<!-- 5. PENUTUP KATA-KATA PENYEMANGAT -->
 <section id="penutup">
   <div class="closing-card">
     <p data-i18n="closing_body">Jangan biarkan kebencian orang lain merenggut kebahagiaanmu. Kamu berhak didengar, dihargai, dan merasa aman. Tidak apa-apa untuk terluka, tidak apa-apa untuk beristirahat, tetapi jangan pernah merasa bahwa kamu harus menghadapi semuanya sendirian.</p>
@@ -513,10 +516,34 @@ main,footer{position:relative;z-index:1}
 </footer>
 
 <script>
-// --- 1. SPLASH SCREEN LOGIC ---
+// --- 1. RESPONSIVE VIDEO SOURCE (MOBILE VS PC) ---
 const splash = document.getElementById('video-splash');
 const enterBtn = document.getElementById('enter-site-btn');
 const introVideo = document.getElementById('intro-video');
+
+function setResponsiveVideo() {
+  const isMobile = window.innerWidth <= 768 || window.innerHeight > window.innerWidth;
+  const targetSrc = isMobile ? 'intro-mobile.mp4' : 'intro-pc.mp4';
+  if (!introVideo.getAttribute('src') || !introVideo.getAttribute('src').endsWith(targetSrc)) {
+    introVideo.src = targetSrc;
+    introVideo.load();
+    introVideo.play().catch(() => {});
+  }
+}
+
+// Fallback jika hanya ada satu file video (intro.mp4)
+introVideo.addEventListener('error', () => {
+  if (!introVideo.getAttribute('src').endsWith('intro.mp4')) {
+    introVideo.src = 'intro.mp4';
+    introVideo.load();
+    introVideo.play().catch(() => {});
+  }
+});
+
+setResponsiveVideo();
+window.addEventListener('resize', () => {
+  if (!splash.classList.contains('hidden')) setResponsiveVideo();
+});
 
 document.body.style.overflow = 'hidden';
 
@@ -533,12 +560,8 @@ let isLight = false;
 themeBtn.addEventListener('click', () => {
   isLight = !isLight;
   document.body.classList.toggle('light-mode', isLight);
-  updateThemeButton();
-});
-
-function updateThemeButton() {
   themeBtn.textContent = isLight ? '🌙 Dark' : '☀️ Bright';
-}
+});
 
 // --- 2. BILINGUAL (ID & EN) DICTIONARY ---
 const dict = {
