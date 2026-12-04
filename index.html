@@ -51,9 +51,12 @@ body{
   color:var(--ink);
   font:400 1rem/1.65 Nunito,system-ui,sans-serif;
   transition:background-color .35s ease, color .35s ease;
+  min-height:100vh;
+  display:flex;
+  flex-direction:column;
 }
 
-/* --- 1. RESPONSIVE SPLASH VIDEO OVERLAY (UTUH TANPA TERPOTONG) --- */
+/* --- 1. RESPONSIVE SPLASH VIDEO OVERLAY --- */
 #video-splash{
   position:fixed;
   inset:0;
@@ -73,7 +76,6 @@ body{
   visibility:hidden;
   pointer-events:none;
 }
-/* Latar belakang blur agar ruang kosong di atas/bawah video mobile tetap estetis */
 #video-bg-blur{
   position:absolute;
   inset:-20px;
@@ -83,7 +85,6 @@ body{
   filter:blur(24px) brightness(0.45);
   z-index:1;
 }
-/* Video utama */
 #intro-video{
   position:relative;
   width:100%;
@@ -91,7 +92,6 @@ body{
   object-fit:cover;
   z-index:2;
 }
-/* Di layar HP / Portrait: tampilkan seluruh video secara utuh (tidak terpotong) */
 @media (max-width:768px), (orientation:portrait){
   #intro-video{
     object-fit:contain;
@@ -138,13 +138,13 @@ body{
 
 /* --- TYPOGRAPHY & LAYOUT --- */
 h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.15;margin:0 0 .6em;text-transform:capitalize}
-h1{font-size:clamp(2.8rem,10vw,5.8rem);line-height:1.05;letter-spacing:-.01em}
+h1{font-size:clamp(2.4rem,8vw,4.8rem);line-height:1.08;letter-spacing:-.01em}
 h2{font-size:clamp(1.7rem,4.5vw,2.4rem)}
 h3{font-size:1.4rem}
 a{color:var(--link)}
 :focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 
-/* --- HEADER & CONTROLS --- */
+/* --- HEADER & NAVIGATION --- */
 header{
   position:sticky;
   top:0;
@@ -164,10 +164,23 @@ nav{
   gap:1rem;
   flex-wrap:wrap;
 }
-.brand{font:700 1.5rem Fraunces,Georgia,serif;text-decoration:none;color:var(--ink)}
-nav ul{display:flex;gap:1.1rem;list-style:none;margin:0;padding:0;flex-wrap:wrap;align-items:center}
-nav ul a{color:var(--muted);text-decoration:none;font-size:.95rem;font-weight:600}
-nav ul a:hover{color:var(--link)}
+.brand{font:700 1.5rem Fraunces,Georgia,serif;text-decoration:none;color:var(--ink);cursor:pointer}
+nav ul{display:flex;gap:.55rem;list-style:none;margin:0;padding:0;flex-wrap:wrap;align-items:center}
+nav ul a{
+  color:var(--muted);
+  text-decoration:none;
+  font-size:.92rem;
+  font-weight:600;
+  padding:.4rem .85rem;
+  border-radius:999px;
+  transition:all .2s ease;
+}
+nav ul a:hover{color:var(--link);background:var(--surface)}
+nav ul a.active{
+  background:var(--accent);
+  color:var(--on-accent);
+  font-weight:700;
+}
 
 .controls{display:flex;gap:.5rem;align-items:center}
 .pill-btn{
@@ -182,9 +195,46 @@ nav ul a:hover{color:var(--link)}
 }
 .pill-btn:hover{border-color:var(--accent);color:var(--link)}
 
-section{max-width:960px;margin:auto;padding:4rem 1.25rem}
-.hero{min-height:76vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
-.hero p{max-width:36rem;color:var(--muted);font-size:1.2rem}
+main{flex:1}
+section{max-width:960px;margin:auto;padding:3rem 1.25rem}
+
+/* --- VIEW SWITCHING (CLEAN PAGES) --- */
+.view-panel{
+  display:none;
+  animation:fadeIn .4s ease;
+}
+.view-panel.active{
+  display:block;
+}
+@keyframes fadeIn{
+  from{opacity:0;transform:translateY(10px)}
+  to{opacity:1;transform:translateY(0)}
+}
+
+/* --- HERO & MAIN AUTOPLAY VIDEO --- */
+.hero{display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding-top:2.5rem;padding-bottom:2rem}
+.hero p{max-width:38rem;color:var(--muted);font-size:1.15rem}
+
+.main-video-wrap{
+  width:100%;
+  max-width:780px;
+  margin:1.8rem auto .5rem;
+  border-radius:20px;
+  overflow:hidden;
+  border:1px solid var(--line);
+  background:#0e1924;
+  box-shadow:0 16px 40px rgba(0,0,0,.28);
+  position:relative;
+}
+.main-video-wrap video{
+  width:100%;
+  height:auto;
+  max-height:68vh;
+  display:block;
+  object-fit:contain;
+  margin:auto;
+}
+
 .btn{
   display:inline-block;
   background:var(--accent);
@@ -202,7 +252,7 @@ section{max-width:960px;margin:auto;padding:4rem 1.25rem}
 .row{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:1.5rem}
 .lead{max-width:42rem;color:var(--muted);font-size:1.1rem}
 
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem 2.5rem;margin-top:2.5rem}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem 2.5rem;margin-top:2rem}
 .grid h3{border-bottom:2px solid var(--soft);padding-bottom:.35rem}
 .grid ul,.grid ol{margin:0;padding-left:1.2rem}
 .grid li{margin:.4rem 0}
@@ -217,7 +267,7 @@ section{max-width:960px;margin:auto;padding:4rem 1.25rem}
 }
 .law ul{margin:.5rem 0 0;padding-left:1.2rem}
 
-/* --- 3. SEARCH EXTERNAL CASES --- */
+/* --- SEARCH EXTERNAL CASES --- */
 .search-box{
   background:var(--surface);
   border:1px solid var(--line);
@@ -265,7 +315,7 @@ textarea{min-height:110px;resize:vertical}
 form .btn{width:100%;margin-top:1.5rem}
 .note{font-size:.85rem;color:var(--muted);margin-top:.9rem}
 
-/* --- 5. ENCOURAGEMENT CLOSING --- */
+/* --- ENCOURAGEMENT CLOSING (DI HALAMAN UTAMA) --- */
 .closing-card{
   background:var(--surface);
   border:1px solid var(--line);
@@ -274,7 +324,7 @@ form .btn{width:100%;margin-top:1.5rem}
   padding:2.5rem 2rem;
   text-align:center;
   max-width:760px;
-  margin:2rem auto 0;
+  margin:1.5rem auto 1rem;
   box-shadow:0 12px 32px rgba(0,0,0,.12);
 }
 .closing-card p{
@@ -295,7 +345,7 @@ form .btn{width:100%;margin-top:1.5rem}
   margin-bottom:0 !important;
 }
 
-footer{border-top:1px solid var(--line);text-align:center;padding:3rem 1.25rem 3.5rem}
+footer{border-top:1px solid var(--line);text-align:center;padding:2.5rem 1.25rem 3rem;margin-top:2rem}
 footer p{margin:.3rem 0;color:var(--muted)}
 footer .tel{font:700 1.6rem Fraunces,Georgia,serif;color:var(--ink);text-decoration:none}
 
@@ -325,7 +375,7 @@ main,footer{position:relative;z-index:1}
   .d7{width:70px;height:105px}.d8{width:80px;height:80px}.d10{left:20%;width:110px;height:110px}.d12{right:20px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.logo{width:min(240px,55vw);height:auto;margin:0 0 1rem}
+.logo{width:min(210px,48vw);height:auto;margin:0 0 1rem}
 </style>
 </head>
 <body>
@@ -353,14 +403,14 @@ main,footer{position:relative;z-index:1}
 </div>
 
 <header><nav>
-  <a class="brand" href="#beranda">feelssafe</a>
+  <a class="brand" href="#beranda" data-view="beranda">feelssafe</a>
   <ul>
-    <li><a href="#kenali" data-i18n="nav_kenali">Kenali</a></li>
-    <li><a href="#kasus" data-i18n="nav_kasus">Cari Kasus</a></li>
-    <li><a href="#hakmu" data-i18n="nav_hakmu">Hakmu</a></li>
-    <li><a href="#lapor" data-i18n="nav_lapor">Lapor</a></li>
-    <li><a href="#saran" data-i18n="nav_saran">Saran</a></li>
-    <li><a href="#kontak" data-i18n="nav_kontak">Kontak</a></li>
+    <li><a href="#beranda" class="active" data-view="beranda" data-i18n="nav_beranda">Beranda</a></li>
+    <li><a href="#kenali" data-view="kenali" data-i18n="nav_kenali">Kenali</a></li>
+    <li><a href="#kasus" data-view="kasus" data-i18n="nav_kasus">Cari Kasus</a></li>
+    <li><a href="#hakmu" data-view="hakmu" data-i18n="nav_hakmu">Hakmu</a></li>
+    <li><a href="#lapor" data-view="lapor" data-i18n="nav_lapor">Lapor</a></li>
+    <li><a href="#saran" data-view="saran" data-i18n="nav_saran">Saran</a></li>
   </ul>
   <div class="controls">
     <button id="lang-toggle" class="pill-btn" aria-label="Ganti Bahasa">EN</button>
@@ -369,149 +419,189 @@ main,footer{position:relative;z-index:1}
 </nav></header>
 
 <main>
-<section class="hero" id="beranda">
-  <!-- LOGO DIAMBIL LANGSUNG DARI FILE logo.png DI BRANCH MAIN -->
-  <img class="logo" src="logo.png" alt="Logo feelssafe">
+<!-- HALAMAN UTAMA (BERSIH: LOGO, JUDUL, VIDEO AUTOPLAY, TOMBOL AKSI, PESAN PENUTUP) -->
+<div id="view-beranda" class="view-panel active">
+  <section class="hero" id="beranda">
+    <img class="logo" src="logo.png" alt="Logo feelssafe">
+    <h1 data-i18n="hero_title">Tempat Suaramu Merasa Aman</h1>
+    <p data-i18n="hero_desc">feelssafe adalah ruang yang aman dan nyaman bagi korban atau saksi cyberbullying untuk melaporkan kejadian yang dialami, dengan menjaga privasi pelapor.</p>
+    
+    <!-- VIDEO UTAMA OTOMATIS PLAY SAAT SUDAH MASUK WEBSITE -->
+    <div class="main-video-wrap">
+      <video id="main-video" autoplay loop muted playsinline></video>
+    </div>
 
-  <h1 data-i18n="hero_title">Tempat Suaramu Merasa Aman</h1>
-  <p data-i18n="hero_desc">feelssafe adalah ruang yang aman dan nyaman bagi korban atau saksi cyberbullying untuk melaporkan kejadian yang dialami, dengan menjaga privasi pelapor.</p>
-  <div class="row">
-    <a class="btn" href="#lapor" data-i18n="hero_btn1">Laporkan sekarang</a>
-    <a class="btn alt" href="#kenali" data-i18n="hero_btn2">Pelajari dulu</a>
-  </div>
-</section>
+    <div class="row">
+      <a class="btn" href="#lapor" data-view="lapor" data-i18n="hero_btn1">Laporkan sekarang</a>
+      <a class="btn alt" href="#kenali" data-view="kenali" data-i18n="hero_btn2">Pelajari dulu</a>
+    </div>
+  </section>
 
-<section id="kenali">
-  <h2 data-i18n="kenali_title">Kenali Cyberbullying</h2>
-  <p class="lead" data-i18n="kenali_lead">Cyberbullying adalah tindakan perundungan yang dilakukan melalui media digital, seperti Instagram, WhatsApp, TikTok, dan platform online lainnya.</p>
-  <div class="grid">
-    <div>
-      <h3 data-i18n="jenis_title">Jenis-Jenis</h3>
+  <!-- PESAN PENYEMANGAT TETAP DI WEB UTAMA -->
+  <section id="penutup">
+    <div class="closing-card">
+      <p data-i18n="closing_body">Jangan biarkan kebencian orang lain merenggut kebahagiaanmu. Kamu berhak didengar, dihargai, dan merasa aman. Tidak apa-apa untuk terluka, tidak apa-apa untuk beristirahat, tetapi jangan pernah merasa bahwa kamu harus menghadapi semuanya sendirian.</p>
+      <p class="closing-affirmation">You are valued. You are enough. You are not alone.</p>
+      <p class="closing-sign">feelssafe — Your story matters, your safety comes first. 💗</p>
+    </div>
+  </section>
+</div>
+
+<!-- MENU 2: KENALI CYBERBULLYING -->
+<div id="view-kenali" class="view-panel">
+  <section id="kenali">
+    <h2 data-i18n="kenali_title">Kenali Cyberbullying</h2>
+    <p class="lead" data-i18n="kenali_lead">Cyberbullying adalah tindakan perundungan yang dilakukan melalui media digital, seperti Instagram, WhatsApp, TikTok, dan platform online lainnya.</p>
+    <div class="grid">
+      <div>
+        <h3 data-i18n="jenis_title">Jenis-Jenis</h3>
+        <ul>
+          <li data-i18n="jenis_1"><b>Harassment:</b> mengirim pesan atau komentar kasar.</li>
+          <li data-i18n="jenis_2"><b>Cyberstalking:</b> mengawasi atau mengganggu seseorang secara online.</li>
+          <li data-i18n="jenis_3"><b>Impersonation:</b> menyamar menggunakan identitas orang lain.</li>
+          <li data-i18n="jenis_4"><b>Outing:</b> menyebarkan rahasia atau informasi pribadi tanpa izin.</li>
+          <li data-i18n="jenis_5"><b>Exclusion:</b> mengucilkan seseorang dari grup online.</li>
+        </ul>
+      </div>
+      <div>
+        <h3 data-i18n="dampak_title">Dampaknya</h3>
+        <ul>
+          <li data-i18n="dampak_1">Menurunnya rasa percaya diri</li>
+          <li data-i18n="dampak_2">Stres dan kecemasan</li>
+          <li data-i18n="dampak_3">Gangguan kesehatan mental</li>
+          <li data-i18n="dampak_4">Menarik diri dari lingkungan sosial</li>
+          <li data-i18n="dampak_5">Menurunnya konsentrasi belajar</li>
+        </ul>
+      </div>
+      <div>
+        <h3 data-i18n="cara_title">Cara Menghadapinya</h3>
+        <ol>
+          <li data-i18n="cara_1">Jangan membalas tindakan pelaku.</li>
+          <li data-i18n="cara_2">Simpan bukti berupa screenshot.</li>
+          <li data-i18n="cara_3">Blokir dan laporkan akun pelaku.</li>
+          <li data-i18n="cara_4">Ceritakan kepada orang terpercaya.</li>
+          <li data-i18n="cara_5">Cari bantuan jika diperlukan.</li>
+        </ol>
+      </div>
+    </div>
+    <div class="row" style="justify-content:flex-start;margin-top:2.5rem">
+      <a class="btn" href="#lapor" data-view="lapor" data-i18n="hero_btn1">Laporkan sekarang</a>
+      <a class="btn alt" href="#beranda" data-view="beranda" data-i18n="btn_home">Kembali ke Beranda</a>
+    </div>
+  </section>
+</div>
+
+<!-- MENU 3: CARI KASUS -->
+<div id="view-kasus" class="view-panel">
+  <section id="kasus">
+    <h2 data-i18n="kasus_title">Telusuri Kasus Cyberbullying</h2>
+    <p class="lead" data-i18n="kasus_lead">Pelajari dan cari referensi kasus cyberbullying yang pernah terjadi dari portal berita terpercaya maupun jurnal akademik.</p>
+    <div class="search-box">
+      <label for="case-query" data-i18n="kasus_label">Kata kunci pencarian kasus</label>
+      <div class="search-bar">
+        <input type="text" id="case-query" data-i18n-placeholder="kasus_ph" placeholder="Contoh: kasus cyberbullying remaja Indonesia...">
+        <button type="button" class="btn" id="btn-search-news" data-i18n="btn_news">Cari Berita</button>
+        <button type="button" class="btn alt" id="btn-search-scholar" data-i18n="btn_scholar">Jurnal & Artikel</button>
+      </div>
+      <div class="quick-tags">
+        <button type="button" class="tag-btn" data-query="kasus cyberbullying viral Indonesia" data-i18n="tag_1"># Kasus Viral Indonesia</button>
+        <button type="button" class="tag-btn" data-query="hukum pelaku cyberbullying UU ITE" data-i18n="tag_2"># Putusan Hukum UU ITE</button>
+        <button type="button" class="tag-btn" data-query="doxing dan cyberstalking kasus" data-i18n="tag_3"># Kasus Doxing & Stalking</button>
+        <button type="button" class="tag-btn" data-query="cyberbullying cases global impact" data-i18n="tag_4"># Global Cases</button>
+      </div>
+    </div>
+    <div class="row" style="justify-content:flex-start;margin-top:2rem">
+      <a class="btn alt" href="#beranda" data-view="beranda" data-i18n="btn_home">Kembali ke Beranda</a>
+    </div>
+  </section>
+</div>
+
+<!-- MENU 4: KENALI HAKMU -->
+<div id="view-hakmu" class="view-panel">
+  <section id="hakmu">
+    <h2 data-i18n="hakmu_title">Kenali Hakmu</h2>
+    <p class="lead" data-i18n="hakmu_lead">Di Indonesia, ada beberapa dasar hukum yang berkaitan dengan cyberbullying:</p>
+    <div class="law">
       <ul>
-        <li data-i18n="jenis_1"><b>Harassment:</b> mengirim pesan atau komentar kasar.</li>
-        <li data-i18n="jenis_2"><b>Cyberstalking:</b> mengawasi atau mengganggu seseorang secara online.</li>
-        <li data-i18n="jenis_3"><b>Impersonation:</b> menyamar menggunakan identitas orang lain.</li>
-        <li data-i18n="jenis_4"><b>Outing:</b> menyebarkan rahasia atau informasi pribadi tanpa izin.</li>
-        <li data-i18n="jenis_5"><b>Exclusion:</b> mengucilkan seseorang dari grup online.</li>
+        <li data-i18n="law_1">UU No. 1 Tahun 2024 tentang Perubahan Kedua atas UU ITE</li>
+        <li data-i18n="law_2">UU No. 1 Tahun 2023 tentang KUHP</li>
+        <li data-i18n="law_3">UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</li>
       </ul>
     </div>
-    <div>
-      <h3 data-i18n="dampak_title">Dampaknya</h3>
-      <ul>
-        <li data-i18n="dampak_1">Menurunnya rasa percaya diri</li>
-        <li data-i18n="dampak_2">Stres dan kecemasan</li>
-        <li data-i18n="dampak_3">Gangguan kesehatan mental</li>
-        <li data-i18n="dampak_4">Menarik diri dari lingkungan sosial</li>
-        <li data-i18n="dampak_5">Menurunnya konsentrasi belajar</li>
-      </ul>
+    <div class="row" style="justify-content:flex-start;margin-top:2rem">
+      <a class="btn" href="#lapor" data-view="lapor" data-i18n="hero_btn1">Laporkan sekarang</a>
+      <a class="btn alt" href="#beranda" data-view="beranda" data-i18n="btn_home">Kembali ke Beranda</a>
     </div>
-    <div>
-      <h3 data-i18n="cara_title">Cara Menghadapinya</h3>
-      <ol>
-        <li data-i18n="cara_1">Jangan membalas tindakan pelaku.</li>
-        <li data-i18n="cara_2">Simpan bukti berupa screenshot.</li>
-        <li data-i18n="cara_3">Blokir dan laporkan akun pelaku.</li>
-        <li data-i18n="cara_4">Ceritakan kepada orang terpercaya.</li>
-        <li data-i18n="cara_5">Cari bantuan jika diperlukan.</li>
-      </ol>
+  </section>
+</div>
+
+<!-- MENU 5: FORM PELAPORAN -->
+<div id="view-lapor" class="view-panel">
+  <section id="lapor">
+    <h2 data-i18n="lapor_title">Form Pelaporan</h2>
+    <p class="lead" data-i18n="lapor_lead">Isi seperlunya. Nama boleh dikosongkan. Setelah menekan tombol kirim, laporanmu akan terbuka sebagai pesan WhatsApp ke nomor kontak kami.</p>
+    <form id="f">
+      <label for="nama" data-i18n="form_nama">Nama (opsional)</label>
+      <input type="text" id="nama" autocomplete="name">
+      
+      <label for="kontak-pelapor" data-i18n="form_kontak">Kontak yang bisa dihubungi</label>
+      <input type="text" id="kontak-pelapor" autocomplete="off">
+      
+      <label for="jenis" data-i18n="form_jenis">Jenis cyberbullying yang dihadapi</label>
+      <select id="jenis">
+        <option value="Harassment">Harassment</option>
+        <option value="Cyberstalking">Cyberstalking</option>
+        <option value="Impersonation">Impersonation</option>
+        <option value="Outing">Outing</option>
+        <option value="Exclusion">Exclusion</option>
+        <option value="Lainnya / Other" data-i18n="opt_other">Lainnya / belum tahu</option>
+      </select>
+      
+      <label for="kronologi" data-i18n="form_kronologi">Kronologi kejadian</label>
+      <textarea id="kronologi" required></textarea>
+      
+      <label for="platform" data-i18n="form_platform">Platform tempat kejadian berlangsung</label>
+      <input type="text" id="platform" data-i18n-placeholder="form_platform_ph" placeholder="Contoh: Instagram, WhatsApp, TikTok">
+      
+      <label for="bukti" data-i18n="form_bukti">Bukti berupa tautan</label>
+      <input type="text" id="bukti" data-i18n-placeholder="form_bukti_ph" placeholder="Tempel tautan (opsional)">
+      
+      <label for="foto" data-i18n="form_foto">Lampirkan foto atau screenshot</label>
+      <input type="file" id="foto" accept="image/*" multiple>
+      <p class="note" id="fl" data-i18n="form_foto_note">Di HP, foto ikut terlampir saat kamu memilih WhatsApp. Di komputer, kirim fotonya manual di chat WhatsApp yang terbuka.</p>
+      
+      <fieldset>
+        <legend data-i18n="form_bantuan">Bantuan apa yang bisa kami berikan? (boleh pilih keduanya)</legend>
+        <label class="chk"><input type="checkbox" name="bantuan" value="Pendampingan Psikologis"> <span data-i18n="chk_psikolog">Pendampingan psikologis</span></label>
+        <label class="chk"><input type="checkbox" name="bantuan" value="Pendampingan Hukum"> <span data-i18n="chk_hukum">Pendampingan hukum</span></label>
+      </fieldset>
+      
+      <button class="btn" type="submit" data-i18n="form_submit">Kirim laporan</button>
+      <p class="note" data-i18n="form_pass_note">Jangan pernah mengirimkan kata sandi.</p>
+    </form>
+    <div class="row" style="justify-content:flex-start;margin-top:2rem">
+      <a class="btn alt" href="#beranda" data-view="beranda" data-i18n="btn_home">Kembali ke Beranda</a>
     </div>
-  </div>
-</section>
+  </section>
+</div>
 
-<section id="kasus">
-  <h2 data-i18n="kasus_title">Telusuri Kasus Cyberbullying</h2>
-  <p class="lead" data-i18n="kasus_lead">Pelajari dan cari referensi kasus cyberbullying yang pernah terjadi dari portal berita terpercaya maupun jurnal akademik.</p>
-  <div class="search-box">
-    <label for="case-query" data-i18n="kasus_label">Kata kunci pencarian kasus</label>
-    <div class="search-bar">
-      <input type="text" id="case-query" data-i18n-placeholder="kasus_ph" placeholder="Contoh: kasus cyberbullying remaja Indonesia...">
-      <button type="button" class="btn" id="btn-search-news" data-i18n="btn_news">Cari Berita</button>
-      <button type="button" class="btn alt" id="btn-search-scholar" data-i18n="btn_scholar">Jurnal & Artikel</button>
+<!-- MENU 6: KRITIK & SARAN -->
+<div id="view-saran" class="view-panel">
+  <section id="saran">
+    <h2 data-i18n="saran_title">Kritik Dan Saran</h2>
+    <p class="lead" data-i18n="saran_lead">Ceritakan pendapatmu agar feelssafe bisa menjadi tempat yang lebih baik.</p>
+    <form id="s">
+      <label for="sn" data-i18n="saran_nama">Nama (opsional)</label>
+      <input type="text" id="sn" autocomplete="name">
+      <label for="sp" data-i18n="saran_pesan">Kritik dan saran</label>
+      <textarea id="sp" required></textarea>
+      <button class="btn" type="submit" data-i18n="saran_submit">Kirim Kritik dan Saran</button>
+    </form>
+    <div class="row" style="justify-content:flex-start;margin-top:2rem">
+      <a class="btn alt" href="#beranda" data-view="beranda" data-i18n="btn_home">Kembali ke Beranda</a>
     </div>
-    <div class="quick-tags">
-      <button type="button" class="tag-btn" data-query="kasus cyberbullying viral Indonesia" data-i18n="tag_1"># Kasus Viral Indonesia</button>
-      <button type="button" class="tag-btn" data-query="hukum pelaku cyberbullying UU ITE" data-i18n="tag_2"># Putusan Hukum UU ITE</button>
-      <button type="button" class="tag-btn" data-query="doxing dan cyberstalking kasus" data-i18n="tag_3"># Kasus Doxing & Stalking</button>
-      <button type="button" class="tag-btn" data-query="cyberbullying cases global impact" data-i18n="tag_4"># Global Cases</button>
-    </div>
-  </div>
-</section>
-
-<section id="hakmu">
-  <h2 data-i18n="hakmu_title">Kenali Hakmu</h2>
-  <p class="lead" data-i18n="hakmu_lead">Di Indonesia, ada beberapa dasar hukum yang berkaitan dengan cyberbullying:</p>
-  <div class="law">
-    <ul>
-      <li data-i18n="law_1">UU No. 1 Tahun 2024 tentang Perubahan Kedua atas UU ITE</li>
-      <li data-i18n="law_2">UU No. 1 Tahun 2023 tentang KUHP</li>
-      <li data-i18n="law_3">UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</li>
-    </ul>
-  </div>
-</section>
-
-<section id="lapor">
-  <h2 data-i18n="lapor_title">Form Pelaporan</h2>
-  <p class="lead" data-i18n="lapor_lead">Isi seperlunya. Nama boleh dikosongkan. Setelah menekan tombol kirim, laporanmu akan terbuka sebagai pesan WhatsApp ke nomor kontak kami.</p>
-  <form id="f">
-    <label for="nama" data-i18n="form_nama">Nama (opsional)</label>
-    <input type="text" id="nama" autocomplete="name">
-    
-    <label for="kontak-pelapor" data-i18n="form_kontak">Kontak yang bisa dihubungi</label>
-    <input type="text" id="kontak-pelapor" autocomplete="off">
-    
-    <label for="jenis" data-i18n="form_jenis">Jenis cyberbullying yang dihadapi</label>
-    <select id="jenis">
-      <option value="Harassment">Harassment</option>
-      <option value="Cyberstalking">Cyberstalking</option>
-      <option value="Impersonation">Impersonation</option>
-      <option value="Outing">Outing</option>
-      <option value="Exclusion">Exclusion</option>
-      <option value="Lainnya / Other" data-i18n="opt_other">Lainnya / belum tahu</option>
-    </select>
-    
-    <label for="kronologi" data-i18n="form_kronologi">Kronologi kejadian</label>
-    <textarea id="kronologi" required></textarea>
-    
-    <label for="platform" data-i18n="form_platform">Platform tempat kejadian berlangsung</label>
-    <input type="text" id="platform" data-i18n-placeholder="form_platform_ph" placeholder="Contoh: Instagram, WhatsApp, TikTok">
-    
-    <label for="bukti" data-i18n="form_bukti">Bukti berupa tautan</label>
-    <input type="text" id="bukti" data-i18n-placeholder="form_bukti_ph" placeholder="Tempel tautan (opsional)">
-    
-    <label for="foto" data-i18n="form_foto">Lampirkan foto atau screenshot</label>
-    <input type="file" id="foto" accept="image/*" multiple>
-    <p class="note" id="fl" data-i18n="form_foto_note">Di HP, foto ikut terlampir saat kamu memilih WhatsApp. Di komputer, kirim fotonya manual di chat WhatsApp yang terbuka.</p>
-    
-    <fieldset>
-      <legend data-i18n="form_bantuan">Bantuan apa yang bisa kami berikan? (boleh pilih keduanya)</legend>
-      <label class="chk"><input type="checkbox" name="bantuan" value="Pendampingan Psikologis"> <span data-i18n="chk_psikolog">Pendampingan psikologis</span></label>
-      <label class="chk"><input type="checkbox" name="bantuan" value="Pendampingan Hukum"> <span data-i18n="chk_hukum">Pendampingan hukum</span></label>
-    </fieldset>
-    
-    <button class="btn" type="submit" data-i18n="form_submit">Kirim laporan</button>
-    <p class="note" data-i18n="form_pass_note">Jangan pernah mengirimkan kata sandi.</p>
-  </form>
-</section>
-
-<section id="saran">
-  <h2 data-i18n="saran_title">Kritik Dan Saran</h2>
-  <p class="lead" data-i18n="saran_lead">Ceritakan pendapatmu agar feelssafe bisa menjadi tempat yang lebih baik.</p>
-  <form id="s">
-    <label for="sn" data-i18n="saran_nama">Nama (opsional)</label>
-    <input type="text" id="sn" autocomplete="name">
-    <label for="sp" data-i18n="saran_pesan">Kritik dan saran</label>
-    <textarea id="sp" required></textarea>
-    <button class="btn" type="submit" data-i18n="saran_submit">Kirim Kritik dan Saran</button>
-  </form>
-</section>
-
-<section id="penutup">
-  <div class="closing-card">
-    <p data-i18n="closing_body">Jangan biarkan kebencian orang lain merenggut kebahagiaanmu. Kamu berhak didengar, dihargai, dan merasa aman. Tidak apa-apa untuk terluka, tidak apa-apa untuk beristirahat, tetapi jangan pernah merasa bahwa kamu harus menghadapi semuanya sendirian.</p>
-    <p class="closing-affirmation">You are valued. You are enough. You are not alone.</p>
-    <p class="closing-sign">feelssafe — Your story matters, your safety comes first. 💗</p>
-  </div>
-</section>
+  </section>
+</div>
 </main>
 
 <footer id="kontak">
@@ -522,19 +612,23 @@ main,footer{position:relative;z-index:1}
 </footer>
 
 <script>
-// --- 1. RESPONSIVE VIDEO SOURCE (MOBILE VS PC) ---
+// --- 1. RESPONSIVE VIDEO SOURCE (SPLASH & MAIN AUTOPLAY VIDEO) ---
 const splash = document.getElementById('video-splash');
 const enterBtn = document.getElementById('enter-site-btn');
 const introVideo = document.getElementById('intro-video');
 const bgBlurVideo = document.getElementById('video-bg-blur');
+const mainVideo = document.getElementById('main-video');
 
 function applyVideoSource(src) {
   introVideo.src = src;
   bgBlurVideo.src = src;
+  mainVideo.src = src;
   introVideo.load();
   bgBlurVideo.load();
+  mainVideo.load();
   introVideo.play().catch(() => {});
   bgBlurVideo.play().catch(() => {});
+  mainVideo.play().catch(() => {});
 }
 
 function setResponsiveVideo() {
@@ -545,7 +639,6 @@ function setResponsiveVideo() {
   }
 }
 
-// Otomatis fallback ke intro.mp4 jika intro-mobile.mp4 / intro-pc.mp4 belum diupload
 introVideo.addEventListener('error', () => {
   if (!introVideo.getAttribute('src').endsWith('intro.mp4')) {
     applyVideoSource('intro.mp4');
@@ -553,22 +646,49 @@ introVideo.addEventListener('error', () => {
 });
 
 setResponsiveVideo();
-window.addEventListener('resize', () => {
-  if (!splash.classList.contains('hidden')) setResponsiveVideo();
-});
+window.addEventListener('resize', setResponsiveVideo);
 
 document.body.style.overflow = 'hidden';
 
 enterBtn.addEventListener('click', () => {
   splash.classList.add('hidden');
   document.body.style.overflow = '';
+  // Pastikan video di halaman utama langsung berjalan otomatis saat masuk
+  if (mainVideo) {
+    mainVideo.play().catch(() => {});
+  }
   setTimeout(() => {
     if (introVideo) introVideo.pause();
     if (bgBlurVideo) bgBlurVideo.pause();
   }, 750);
 });
 
-// --- 4. BRIGHT & DARK MODE TOGGLE ---
+// --- VIEW / MENU NAVIGATION (CLEAN PAGE SWITCHING) ---
+const viewPanels = document.querySelectorAll('.view-panel');
+const navLinks = document.querySelectorAll('nav ul a');
+
+function switchView(viewName) {
+  viewPanels.forEach(panel => {
+    panel.classList.toggle('active', panel.id === 'view-' + viewName);
+  });
+  navLinks.forEach(link => {
+    link.classList.toggle('active', link.getAttribute('data-view') === viewName);
+  });
+  if (viewName === 'beranda' && mainVideo) {
+    mainVideo.play().catch(() => {});
+  }
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+document.querySelectorAll('[data-view]').forEach(trigger => {
+  trigger.addEventListener('click', (e) => {
+    e.preventDefault();
+    const targetView = trigger.getAttribute('data-view');
+    switchView(targetView);
+  });
+});
+
+// --- BRIGHT & DARK MODE TOGGLE ---
 const themeBtn = document.getElementById('theme-toggle');
 let isLight = false;
 
@@ -578,16 +698,17 @@ themeBtn.addEventListener('click', () => {
   themeBtn.textContent = isLight ? '🌙 Dark' : '☀️ Bright';
 });
 
-// --- 2. BILINGUAL (ID & EN) DICTIONARY ---
+// --- BILINGUAL (ID & EN) DICTIONARY ---
 const dict = {
   id: {
     enter_btn: "Masuk",
+    nav_beranda: "Beranda",
     nav_kenali: "Kenali",
     nav_kasus: "Cari Kasus",
     nav_hakmu: "Hakmu",
     nav_lapor: "Lapor",
     nav_saran: "Saran",
-    nav_kontak: "Kontak",
+    btn_home: "Kembali ke Beranda",
     hero_title: "Tempat Suaramu Merasa Aman",
     hero_desc: "feelssafe adalah ruang yang aman dan nyaman bagi korban atau saksi cyberbullying untuk melaporkan kejadian yang dialami, dengan menjaga privasi pelapor.",
     hero_btn1: "Laporkan sekarang",
@@ -657,12 +778,13 @@ const dict = {
   },
   en: {
     enter_btn: "Enter",
+    nav_beranda: "Home",
     nav_kenali: "Learn",
     nav_kasus: "Search Cases",
     nav_hakmu: "Your Rights",
     nav_lapor: "Report",
     nav_saran: "Feedback",
-    nav_kontak: "Contact",
+    btn_home: "Back to Home",
     hero_title: "Where Your Voice Feels Safe",
     hero_desc: "feelssafe is a safe and comforting space for victims or witnesses of cyberbullying to report incidents while protecting reporter privacy.",
     hero_btn1: "Report now",
@@ -754,7 +876,7 @@ function applyLanguage() {
   });
 }
 
-// --- 3. EXTERNAL CASE SEARCH LOGIC ---
+// --- EXTERNAL CASE SEARCH LOGIC ---
 const caseInput = document.getElementById('case-query');
 
 function openExternalSearch(type) {
