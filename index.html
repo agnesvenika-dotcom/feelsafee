@@ -53,13 +53,13 @@ body{
   transition:background-color .35s ease, color .35s ease;
 }
 
-/* --- 1. RESPONSIVE SPLASH VIDEO OVERLAY (PC & MOBILE) --- */
+/* --- 1. RESPONSIVE SPLASH VIDEO OVERLAY (UTUH TANPA TERPOTONG) --- */
 #video-splash{
   position:fixed;
   inset:0;
   width:100vw;
   height:100vh;
-  height:100dvh; /* Menyesuaikan tinggi layar browser HP secara akurat */
+  height:100dvh;
   z-index:9999;
   background:#0e1924;
   display:flex;
@@ -73,25 +73,43 @@ body{
   visibility:hidden;
   pointer-events:none;
 }
-#video-splash video{
+/* Latar belakang blur agar ruang kosong di atas/bawah video mobile tetap estetis */
+#video-bg-blur{
   position:absolute;
-  inset:0;
+  inset:-20px;
+  width:calc(100% + 40px);
+  height:calc(100% + 40px);
+  object-fit:cover;
+  filter:blur(24px) brightness(0.45);
+  z-index:1;
+}
+/* Video utama */
+#intro-video{
+  position:relative;
   width:100%;
   height:100%;
   object-fit:cover;
-  object-position:center center;
-  z-index:1;
+  z-index:2;
+}
+/* Di layar HP / Portrait: tampilkan seluruh video secara utuh (tidak terpotong) */
+@media (max-width:768px), (orientation:portrait){
+  #intro-video{
+    object-fit:contain;
+  }
 }
 .splash-backdrop{
   position:absolute;
   inset:0;
-  background:rgba(15, 27, 40, 0.32);
-  z-index:2;
+  background:rgba(15, 27, 40, 0.25);
+  z-index:3;
 }
 .splash-center{
-  position:relative;
-  z-index:3;
-  text-align:center;
+  position:absolute;
+  inset:0;
+  z-index:4;
+  display:flex;
+  align-items:center;
+  justify-content:center;
   padding:1.5rem;
 }
 .enter-btn{
@@ -111,7 +129,6 @@ body{
   transform:scale(1.06);
   background:#f4b6c8;
 }
-
 @media (max-width:768px){
   .enter-btn{
     padding:.85rem 2.3rem;
@@ -308,13 +325,14 @@ main,footer{position:relative;z-index:1}
   .d7{width:70px;height:105px}.d8{width:80px;height:80px}.d10{left:20%;width:110px;height:110px}.d12{right:20px}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
-.logo{width:min(140px,36vw);height:auto;margin:0 0 1.2rem;filter:drop-shadow(0 8px 20px rgba(244,182,200,.25))}
+.logo{width:min(240px,55vw);height:auto;margin:0 0 1rem}
 </style>
 </head>
 <body>
 
-<!-- 1. VIDEO SPLASH SCREEN (OTOMATIS MEMILIH VIDEO MOBILE ATAU PC) -->
+<!-- 1. VIDEO SPLASH SCREEN -->
 <div id="video-splash" role="dialog" aria-label="Intro Video">
+  <video id="video-bg-blur" autoplay loop muted playsinline aria-hidden="true"></video>
   <video id="intro-video" autoplay loop muted playsinline></video>
   <div class="splash-backdrop"></div>
   <div class="splash-center">
@@ -352,20 +370,8 @@ main,footer{position:relative;z-index:1}
 
 <main>
 <section class="hero" id="beranda">
-  <svg class="logo" viewBox="0 0 140 140" role="img" aria-label="Logo feelssafe">
-    <defs>
-      <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-        <stop offset="0%" stop-color="var(--accent)"/>
-        <stop offset="100%" stop-color="#d0668c"/>
-      </linearGradient>
-    </defs>
-    <circle cx="70" cy="70" r="64" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/>
-    <circle cx="70" cy="70" r="54" fill="var(--soft)" opacity="0.6"/>
-    <path d="M70 24 L104 38 V68 C104 91 89 109 70 116 C51 109 36 91 36 68 V38 Z" fill="url(#shieldGrad)"/>
-    <path d="M70 88 C70 88 50 74 50 60 C50 53 55 48 61 48 C65 48 68 50 70 53 C72 50 75 48 79 48 C85 48 90 53 90 60 C90 74 70 88 70 88 Z" fill="#ffffff"/>
-    <circle cx="94" cy="34" r="3" fill="#f7d98c"/>
-    <circle cx="44" cy="96" r="2.5" fill="#a9d6b9"/>
-  </svg>
+  <!-- LOGO DIAMBIL LANGSUNG DARI FILE logo.png DI BRANCH MAIN -->
+  <img class="logo" src="logo.png" alt="Logo feelssafe">
 
   <h1 data-i18n="hero_title">Tempat Suaramu Merasa Aman</h1>
   <p data-i18n="hero_desc">feelssafe adalah ruang yang aman dan nyaman bagi korban atau saksi cyberbullying untuk melaporkan kejadian yang dialami, dengan menjaga privasi pelapor.</p>
@@ -520,23 +526,29 @@ main,footer{position:relative;z-index:1}
 const splash = document.getElementById('video-splash');
 const enterBtn = document.getElementById('enter-site-btn');
 const introVideo = document.getElementById('intro-video');
+const bgBlurVideo = document.getElementById('video-bg-blur');
+
+function applyVideoSource(src) {
+  introVideo.src = src;
+  bgBlurVideo.src = src;
+  introVideo.load();
+  bgBlurVideo.load();
+  introVideo.play().catch(() => {});
+  bgBlurVideo.play().catch(() => {});
+}
 
 function setResponsiveVideo() {
   const isMobile = window.innerWidth <= 768 || window.innerHeight > window.innerWidth;
   const targetSrc = isMobile ? 'intro-mobile.mp4' : 'intro-pc.mp4';
   if (!introVideo.getAttribute('src') || !introVideo.getAttribute('src').endsWith(targetSrc)) {
-    introVideo.src = targetSrc;
-    introVideo.load();
-    introVideo.play().catch(() => {});
+    applyVideoSource(targetSrc);
   }
 }
 
-// Fallback jika hanya ada satu file video (intro.mp4)
+// Otomatis fallback ke intro.mp4 jika intro-mobile.mp4 / intro-pc.mp4 belum diupload
 introVideo.addEventListener('error', () => {
   if (!introVideo.getAttribute('src').endsWith('intro.mp4')) {
-    introVideo.src = 'intro.mp4';
-    introVideo.load();
-    introVideo.play().catch(() => {});
+    applyVideoSource('intro.mp4');
   }
 });
 
@@ -550,7 +562,10 @@ document.body.style.overflow = 'hidden';
 enterBtn.addEventListener('click', () => {
   splash.classList.add('hidden');
   document.body.style.overflow = '';
-  setTimeout(() => { if(introVideo) introVideo.pause(); }, 750);
+  setTimeout(() => {
+    if (introVideo) introVideo.pause();
+    if (bgBlurVideo) bgBlurVideo.pause();
+  }, 750);
 });
 
 // --- 4. BRIGHT & DARK MODE TOGGLE ---
