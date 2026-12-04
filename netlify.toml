@@ -1,0 +1,3 @@
+[build]
+  command = "mkdir -p dist && cp index dist/index.html && cp intro.mp4 logo.png dist/"
+  publish = "dist"
