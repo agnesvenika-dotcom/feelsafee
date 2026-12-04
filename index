@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>feelssafe — Tempat suaramu aman</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;700&family=Nunito:wght@400;600;700&display=swap">
+<style>
+:root{
+  --bg:#172a3d;
+  --surface:#1f3650;
+  --ink:#e4eefa;
+  --muted:#a9bfd8;
+  --accent:#f4b6c8;
+  --link:#f6b8cd;
+  --soft:#4a3a4c;
+  --slate:#7f9fc0;
+  --line:#2f4a66;
+  --on-accent:#3a2a33;
+  --w1:rgba(244,182,200,.1);
+  --w2:rgba(140,190,240,.08);
+  color-scheme:dark;
+}
+
+body.light-mode{
+  --bg:#fff8fa;
+  --surface:#ffffff;
+  --ink:#263547;
+  --muted:#566980;
+  --accent:#e58aa6;
+  --link:#c95d80;
+  --soft:#f7dfe7;
+  --slate:#9bb1c9;
+  --line:#ebd3dc;
+  --on-accent:#ffffff;
+  --w1:rgba(244,182,200,.25);
+  --w2:rgba(169,214,185,.22);
+  color-scheme:light;
+}
+
+html{scroll-behavior:smooth;scroll-padding-top:75px}
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:radial-gradient(circle at 12% 8%,var(--w1),transparent 42%),
+             radial-gradient(circle at 92% 40%,var(--w1),transparent 40%),
+             radial-gradient(circle at 15% 88%,var(--w2),transparent 42%),
+             radial-gradient(circle at 80% 95%,var(--w1),transparent 38%),
+             var(--bg);
+  background-attachment:fixed;
+  color:var(--ink);
+  font:400 1rem/1.65 Nunito,system-ui,sans-serif;
+  transition:background-color .35s ease, color .35s ease;
+}
+
+/* --- 1. SPLASH VIDEO OVERLAY --- */
+#video-splash{
+  position:fixed;
+  inset:0;
+  z-index:9999;
+  background:#0e1924;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  transition:opacity .7s ease, visibility .7s ease;
+}
+#video-splash.hidden{
+  opacity:0;
+  visibility:hidden;
+  pointer-events:none;
+}
+#video-splash video{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  object-fit:cover;
+  z-index:1;
+}
+.splash-backdrop{
+  position:absolute;
+  inset:0;
+  background:rgba(15, 27, 40, 0.35);
+  z-index:2;
+}
+.splash-center{
+  position:relative;
+  z-index:3;
+  text-align:center;
+  padding:1.5rem;
+}
+.enter-btn{
+  background:rgba(244, 182, 200, 0.92);
+  color:#2b1d25;
+  border:2px solid #fff;
+  border-radius:999px;
+  padding:1rem 2.8rem;
+  font:700 1.2rem Fraunces,Georgia,serif;
+  letter-spacing:.04em;
+  cursor:pointer;
+  box-shadow:0 10px 30px rgba(0,0,0,.45);
+  backdrop-filter:blur(6px);
+  transition:transform .25s ease, background .25s ease;
+}
+.enter-btn:hover{
+  transform:scale(1.06);
+  background:#f4b6c8;
+}
+
+/* --- TYPOGRAPHY & LAYOUT --- */
+h1,h2,h3{font-family:Fraunces,Georgia,serif;font-weight:700;line-height:1.15;margin:0 0 .6em;text-transform:capitalize}
+h1{font-size:clamp(2.8rem,10vw,5.8rem);line-height:1.05;letter-spacing:-.01em}
+h2{font-size:clamp(1.7rem,4.5vw,2.4rem)}
+h3{font-size:1.4rem}
+a{color:var(--link)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+
+/* --- HEADER & CONTROLS --- */
+header{
+  position:sticky;
+  top:0;
+  z-index:50;
+  background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding-top:env(safe-area-inset-top,0px);
+  transition:background-color .35s ease;
+}
+nav{
+  max-width:1040px;
+  margin:auto;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  padding:.8rem 1.25rem;
+  gap:1rem;
+  flex-wrap:wrap;
+}
+.brand{font:700 1.5rem Fraunces,Georgia,serif;text-decoration:none;color:var(--ink)}
+nav ul{display:flex;gap:1.1rem;list-style:none;margin:0;padding:0;flex-wrap:wrap;align-items:center}
+nav ul a{color:var(--muted);text-decoration:none;font-size:.95rem;font-weight:600}
+nav ul a:hover{color:var(--link)}
+
+.controls{display:flex;gap:.5rem;align-items:center}
+.pill-btn{
+  background:var(--surface);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:.35rem .8rem;
+  font:700 .82rem Nunito,sans-serif;
+  cursor:pointer;
+  transition:all .2s ease;
+}
+.pill-btn:hover{border-color:var(--accent);color:var(--link)}
+
+section{max-width:960px;margin:auto;padding:4rem 1.25rem}
+.hero{min-height:76vh;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center}
+.hero p{max-width:36rem;color:var(--muted);font-size:1.2rem}
+.btn{
+  display:inline-block;
+  background:var(--accent);
+  color:var(--on-accent);
+  border:0;
+  border-radius:999px;
+  padding:.85rem 2rem;
+  font:700 1rem Nunito,sans-serif;
+  text-decoration:none;
+  cursor:pointer;
+  transition:filter .2s ease;
+}
+.btn:hover{filter:brightness(1.07)}
+.btn.alt{background:var(--soft);color:var(--ink)}
+.row{display:flex;gap:.8rem;flex-wrap:wrap;justify-content:center;margin-top:1.5rem}
+.lead{max-width:42rem;color:var(--muted);font-size:1.1rem}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:2rem 2.5rem;margin-top:2.5rem}
+.grid h3{border-bottom:2px solid var(--soft);padding-bottom:.35rem}
+.grid ul,.grid ol{margin:0;padding-left:1.2rem}
+.grid li{margin:.4rem 0}
+.grid b{font-weight:600}
+
+.law{
+  background:var(--surface);
+  border-left:4px solid var(--accent);
+  padding:1.25rem 1.5rem;
+  border-radius:0 12px 12px 0;
+  margin-top:1.5rem;
+}
+.law ul{margin:.5rem 0 0;padding-left:1.2rem}
+
+/* --- 3. SEARCH EXTERNAL CASES --- */
+.search-box{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:1.75rem;
+  margin-top:1.5rem;
+}
+.search-bar{
+  display:flex;
+  gap:.7rem;
+  flex-wrap:wrap;
+  margin-top:.8rem;
+}
+.search-bar input{flex:1;min-width:220px}
+.quick-tags{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem}
+.tag-btn{
+  background:var(--bg);
+  color:var(--muted);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:.35rem .9rem;
+  font-size:.85rem;
+  cursor:pointer;
+}
+.tag-btn:hover{border-color:var(--accent);color:var(--ink)}
+
+/* --- FORMS --- */
+form{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:1.75rem;margin-top:1.5rem;max-width:620px}
+label,legend{display:block;font-weight:600;margin:1.1rem 0 .35rem;font-size:.95rem}
+legend{padding:0}
+fieldset{border:0;margin:0;padding:0}
+input[type=text],select,textarea{
+  width:100%;
+  font:inherit;
+  color:var(--ink);
+  background:var(--bg);
+  border:1px solid var(--slate);
+  border-radius:10px;
+  padding:.7rem .85rem;
+}
+input[type=file]{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px dashed var(--slate);border-radius:10px;padding:.7rem}
+textarea{min-height:110px;resize:vertical}
+.chk{display:flex;gap:.6rem;align-items:center;font-weight:400;margin:.3rem 0}
+.chk input{width:1.1rem;height:1.1rem;accent-color:var(--accent)}
+form .btn{width:100%;margin-top:1.5rem}
+.note{font-size:.85rem;color:var(--muted);margin-top:.9rem}
+
+/* --- 5. ENCOURAGEMENT CLOSING --- */
+.closing-card{
+  background:var(--surface);
+  border:1px solid var(--line);
+  border-top:4px solid var(--accent);
+  border-radius:20px;
+  padding:2.5rem 2rem;
+  text-align:center;
+  max-width:760px;
+  margin:2rem auto 0;
+  box-shadow:0 12px 32px rgba(0,0,0,.12);
+}
+.closing-card p{
+  font-size:1.12rem;
+  line-height:1.75;
+  margin:0 0 1.2rem;
+}
+.closing-affirmation{
+  font-family:Fraunces,Georgia,serif;
+  font-size:1.35rem !important;
+  font-weight:700;
+  color:var(--link);
+}
+.closing-sign{
+  font-weight:700;
+  font-size:1.05rem !important;
+  color:var(--ink);
+  margin-bottom:0 !important;
+}
+
+footer{border-top:1px solid var(--line);text-align:center;padding:3rem 1.25rem 3.5rem}
+footer p{margin:.3rem 0;color:var(--muted)}
+footer .tel{font:700 1.6rem Fraunces,Georgia,serif;color:var(--ink);text-decoration:none}
+
+main,footer{position:relative;z-index:1}
+.deco{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.deco svg{position:absolute;opacity:.55;filter:url(#wc)}
+
+.d7{width:100px;height:150px;top:40%;left:-30px;transform:rotate(70deg)}.d8{width:120px;height:120px;top:55%;right:-35px}
+.d9{width:90px;height:140px;bottom:150px;right:130px;transform:rotate(-50deg)}.d10{width:150px;height:150px;bottom:-45px;left:38%}
+.d11{width:90px;height:140px;top:-30px;left:150px;transform:rotate(160deg)}.d12{width:100px;height:100px;top:-35px;right:190px}
+.d13{width:260px;height:260px;right:-90px;bottom:25%}.d14{width:60px;height:60px;top:30%;left:40px}.d15{width:60px;height:90px;top:25%;right:20px;transform:rotate(40deg)}
+.d16{width:80px;height:80px;bottom:90px;left:22%}.d17{width:140px;height:210px;bottom:-60px;left:55%;transform:rotate(-20deg)}.d18{width:50px;height:50px;top:70px;left:28%}
+.d19{width:120px;height:120px;top:62%;left:-40px}.d20{width:50px;height:75px;top:12%;left:60px;transform:rotate(100deg)}.d21{width:90px;height:90px;bottom:35%;right:3%}
+.d22{width:80px;height:120px;bottom:18%;left:6px;transform:rotate(200deg)}.d23{width:70px;height:70px;top:5%;right:40%}.d24{width:55px;height:55px;bottom:8%;right:28%}
+.d25{width:340px;height:340px;top:-110px;left:-120px}.d26{width:280px;height:280px;top:8%;right:-110px}.d27{width:180px;height:270px;top:18%;left:-60px;transform:rotate(55deg)}
+.d28{width:150px;height:150px;bottom:6%;left:-50px}.d29{width:160px;height:240px;bottom:28%;right:-40px;transform:rotate(-60deg)}.d30{width:70px;height:70px;top:48%;right:2%}
+.d31{width:90px;height:90px;bottom:42%;left:3%}.d32{width:70px;height:105px;top:4%;right:12%;transform:rotate(130deg)}.d33{width:65px;height:65px;top:47%;left:8%}
+.d34{width:100px;height:150px;bottom:2%;left:38%;transform:rotate(80deg)}.d35{width:110px;height:110px;bottom:4%;right:18%}.d36{width:45px;height:45px;top:20%;right:8%}
+.d37{width:120px;height:180px;top:70%;right:-30px;transform:rotate(130deg)}.d38{width:200px;height:200px;top:33%;left:-85px}.d39{width:55px;height:85px;bottom:50%;left:12px;transform:rotate(20deg)}.d40{width:45px;height:45px;bottom:30%;right:6%}
+.d1{width:190px;height:190px;top:50px;left:-60px}.d2{width:130px;height:130px;top:200px;right:-40px;opacity:.3}
+.d3{width:110px;height:170px;bottom:-30px;left:10px;transform:rotate(25deg)}.d4{width:210px;height:210px;bottom:-60px;right:-50px}
+.d5{width:90px;height:140px;top:90px;right:60px;transform:rotate(-30deg)}.d6{width:100px;height:100px;bottom:200px;left:-35px;opacity:.3}
+@media (max-width:600px){
+  .d26,.d29,.d30,.d31,.d32,.d33,.d35,.d36,.d37,.d39,.d40,.d2,.d5,.d6,.d9,.d11,.d14,.d15,.d18,.d20,.d21,.d23,.d24{display:none}
+  .d25{width:200px;height:200px;top:-70px;left:-70px}.d38{width:120px;height:120px}.d27{width:110px;height:165px}
+  .d1{width:130px;height:130px}.d4{width:140px;height:140px}.d13{width:150px;height:150px}
+  .d7{width:70px;height:105px}.d8{width:80px;height:80px}.d10{left:20%;width:110px;height:110px}.d12{right:20px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.logo{width:min(140px,36vw);height:auto;margin:0 0 1.2rem;filter:drop-shadow(0 8px 20px rgba(244,182,200,.25))}
+</style>
+</head>
+<body>
+
+<!-- 1. VIDEO SPLASH SCREEN -->
+<div id="video-splash" role="dialog" aria-label="Intro Video">
+  <video id="intro-video" autoplay loop muted playsinline>
+    <source src="intro.mp4" type="video/mp4">
+  </video>
+  <div class="splash-backdrop"></div>
+  <div class="splash-center">
+    <button id="enter-site-btn" class="enter-btn" data-i18n="enter_btn">Masuk</button>
+  </div>
+</div>
+
+<!-- SVG WATERCOLOR DECORATIONS -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<filter id="wc" x="-25%" y="-25%" width="150%" height="150%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="4" result="n"/><feDisplacementMap in="SourceGraphic" in2="n" scale="10" result="d"/><feGaussianBlur in="d" stdDeviation=".9"/></filter>
+<symbol id="flower" viewBox="-50 -50 100 100"><g fill="#f2a0bb" fill-opacity=".72"><ellipse cx="0" cy="-26" rx="13" ry="24"/><ellipse cx="0" cy="-26" rx="13" ry="24" transform="rotate(60)"/><ellipse cx="0" cy="-26" rx="13" ry="24" transform="rotate(120)"/><ellipse cx="0" cy="-26" rx="13" ry="24" transform="rotate(180)"/><ellipse cx="0" cy="-26" rx="13" ry="24" transform="rotate(240)"/><ellipse cx="0" cy="-26" rx="13" ry="24" transform="rotate(300)"/></g><circle r="8" fill="#d0668c"/></symbol>
+<symbol id="blush" viewBox="-50 -50 100 100"><g fill="#f9cfdc" fill-opacity=".8"><ellipse cx="0" cy="-26" rx="15" ry="24"/><ellipse cx="0" cy="-26" rx="15" ry="24" transform="rotate(72)"/><ellipse cx="0" cy="-26" rx="15" ry="24" transform="rotate(144)"/><ellipse cx="0" cy="-26" rx="15" ry="24" transform="rotate(216)"/><ellipse cx="0" cy="-26" rx="15" ry="24" transform="rotate(288)"/></g><circle r="7" fill="#e99bb4"/></symbol>
+<symbol id="daisy" viewBox="-50 -50 100 100"><g fill="#fff" fill-opacity=".9" stroke="#f5c3d3" stroke-width="1.5"><ellipse cx="0" cy="-30" rx="9" ry="19"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(45)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(90)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(135)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(180)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(225)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(270)"/><ellipse cx="0" cy="-30" rx="9" ry="19" transform="rotate(315)"/></g><circle r="10" fill="#f7d98c"/></symbol>
+<symbol id="leaf" viewBox="0 0 60 100"><path d="M30 98C2 70 4 25 30 2c26 23 28 68 0 96z" fill="#a9d6b9" fill-opacity=".8"/><path d="M30 95V12" stroke="#fff" stroke-opacity=".6" fill="none" stroke-width="1.5"/></symbol>
+</defs></svg>
+<div class="deco" aria-hidden="true">
+<svg class="d1"><use href="#flower"/></svg><svg class="d2"><use href="#blush"/></svg><svg class="d3"><use href="#leaf"/></svg><svg class="d4"><use href="#flower"/></svg><svg class="d5"><use href="#leaf"/></svg><svg class="d6"><use href="#blush"/></svg><svg class="d7"><use href="#leaf"/></svg><svg class="d8"><use href="#blush"/></svg><svg class="d9"><use href="#leaf"/></svg><svg class="d10"><use href="#flower"/></svg><svg class="d11"><use href="#leaf"/></svg><svg class="d12"><use href="#blush"/></svg><svg class="d13"><use href="#daisy"/></svg><svg class="d14"><use href="#flower"/></svg><svg class="d15"><use href="#leaf"/></svg><svg class="d16"><use href="#daisy"/></svg><svg class="d17"><use href="#leaf"/></svg><svg class="d18"><use href="#blush"/></svg><svg class="d19"><use href="#daisy"/></svg><svg class="d20"><use href="#leaf"/></svg><svg class="d21"><use href="#flower"/></svg><svg class="d22"><use href="#leaf"/></svg><svg class="d23"><use href="#blush"/></svg><svg class="d24"><use href="#daisy"/></svg><svg class="d25"><use href="#flower"/></svg><svg class="d26"><use href="#blush"/></svg><svg class="d27"><use href="#leaf"/></svg><svg class="d28"><use href="#daisy"/></svg><svg class="d29"><use href="#leaf"/></svg><svg class="d30"><use href="#flower"/></svg><svg class="d31"><use href="#blush"/></svg><svg class="d32"><use href="#leaf"/></svg><svg class="d33"><use href="#daisy"/></svg><svg class="d34"><use href="#leaf"/></svg><svg class="d35"><use href="#flower"/></svg><svg class="d36"><use href="#blush"/></svg><svg class="d37"><use href="#leaf"/></svg><svg class="d38"><use href="#daisy"/></svg><svg class="d39"><use href="#leaf"/></svg><svg class="d40"><use href="#flower"/></svg>
+</div>
+
+<header><nav>
+  <a class="brand" href="#beranda">feelssafe</a>
+  <ul>
+    <li><a href="#kenali" data-i18n="nav_kenali">Kenali</a></li>
+    <li><a href="#kasus" data-i18n="nav_kasus">Cari Kasus</a></li>
+    <li><a href="#hakmu" data-i18n="nav_hakmu">Hakmu</a></li>
+    <li><a href="#lapor" data-i18n="nav_lapor">Lapor</a></li>
+    <li><a href="#saran" data-i18n="nav_saran">Saran</a></li>
+    <li><a href="#kontak" data-i18n="nav_kontak">Kontak</a></li>
+  </ul>
+  <div class="controls">
+    <button id="lang-toggle" class="pill-btn" aria-label="Ganti Bahasa">EN</button>
+    <button id="theme-toggle" class="pill-btn" aria-label="Ganti Tema">☀️ Bright</button>
+  </div>
+</nav></header>
+
+<main>
+<section class="hero" id="beranda">
+  <!-- EMBEDDED INLINE VECTOR LOGO (NO EXTERNAL IMAGE NEEDED) -->
+  <svg class="logo" viewBox="0 0 140 140" role="img" aria-label="Logo feelssafe">
+    <defs>
+      <linearGradient id="shieldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="var(--accent)"/>
+        <stop offset="100%" stop-color="#d0668c"/>
+      </linearGradient>
+    </defs>
+    <!-- Lingkaran lembut luar -->
+    <circle cx="70" cy="70" r="64" fill="var(--surface)" stroke="var(--accent)" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <circle cx="70" cy="70" r="54" fill="var(--soft)" opacity="0.6"/>
+    <!-- Perisai Perlindungan -->
+    <path d="M70 24 L104 38 V68 C104 91 89 109 70 116 C51 109 36 91 36 68 V38 Z" fill="url(#shieldGrad)"/>
+    <!-- Hati di tengah perisai -->
+    <path d="M70 88 C70 88 50 74 50 60 C50 53 55 48 61 48 C65 48 68 50 70 53 C72 50 75 48 79 48 C85 48 90 53 90 60 C90 74 70 88 70 88 Z" fill="#ffffff"/>
+    <!-- Kilau kecil -->
+    <circle cx="94" cy="34" r="3" fill="#f7d98c"/>
+    <circle cx="44" cy="96" r="2.5" fill="#a9d6b9"/>
+  </svg>
+
+  <h1 data-i18n="hero_title">Tempat Suaramu Merasa Aman</h1>
+  <p data-i18n="hero_desc">feelssafe adalah ruang yang aman dan nyaman bagi korban atau saksi cyberbullying untuk melaporkan kejadian yang dialami, dengan menjaga privasi pelapor.</p>
+  <div class="row">
+    <a class="btn" href="#lapor" data-i18n="hero_btn1">Laporkan sekarang</a>
+    <a class="btn alt" href="#kenali" data-i18n="hero_btn2">Pelajari dulu</a>
+  </div>
+</section>
+
+<section id="kenali">
+  <h2 data-i18n="kenali_title">Kenali Cyberbullying</h2>
+  <p class="lead" data-i18n="kenali_lead">Cyberbullying adalah tindakan perundungan yang dilakukan melalui media digital, seperti Instagram, WhatsApp, TikTok, dan platform online lainnya.</p>
+  <div class="grid">
+    <div>
+      <h3 data-i18n="jenis_title">Jenis-Jenis</h3>
+      <ul>
+        <li data-i18n="jenis_1"><b>Harassment:</b> mengirim pesan atau komentar kasar.</li>
+        <li data-i18n="jenis_2"><b>Cyberstalking:</b> mengawasi atau mengganggu seseorang secara online.</li>
+        <li data-i18n="jenis_3"><b>Impersonation:</b> menyamar menggunakan identitas orang lain.</li>
+        <li data-i18n="jenis_4"><b>Outing:</b> menyebarkan rahasia atau informasi pribadi tanpa izin.</li>
+        <li data-i18n="jenis_5"><b>Exclusion:</b> mengucilkan seseorang dari grup online.</li>
+      </ul>
+    </div>
+    <div>
+      <h3 data-i18n="dampak_title">Dampaknya</h3>
+      <ul>
+        <li data-i18n="dampak_1">Menurunnya rasa percaya diri</li>
+        <li data-i18n="dampak_2">Stres dan kecemasan</li>
+        <li data-i18n="dampak_3">Gangguan kesehatan mental</li>
+        <li data-i18n="dampak_4">Menarik diri dari lingkungan sosial</li>
+        <li data-i18n="dampak_5">Menurunnya konsentrasi belajar</li>
+      </ul>
+    </div>
+    <div>
+      <h3 data-i18n="cara_title">Cara Menghadapinya</h3>
+      <ol>
+        <li data-i18n="cara_1">Jangan membalas tindakan pelaku.</li>
+        <li data-i18n="cara_2">Simpan bukti berupa screenshot.</li>
+        <li data-i18n="cara_3">Blokir dan laporkan akun pelaku.</li>
+        <li data-i18n="cara_4">Ceritakan kepada orang terpercaya.</li>
+        <li data-i18n="cara_5">Cari bantuan jika diperlukan.</li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<!-- 3. PENCARIAN KASUS CYBERBULLYING -->
+<section id="kasus">
+  <h2 data-i18n="kasus_title">Telusuri Kasus Cyberbullying</h2>
+  <p class="lead" data-i18n="kasus_lead">Pelajari dan cari referensi kasus cyberbullying yang pernah terjadi dari portal berita terpercaya maupun jurnal akademik.</p>
+  <div class="search-box">
+    <label for="case-query" data-i18n="kasus_label">Kata kunci pencarian kasus</label>
+    <div class="search-bar">
+      <input type="text" id="case-query" data-i18n-placeholder="kasus_ph" placeholder="Contoh: kasus cyberbullying remaja Indonesia...">
+      <button type="button" class="btn" id="btn-search-news" data-i18n="btn_news">Cari Berita</button>
+      <button type="button" class="btn alt" id="btn-search-scholar" data-i18n="btn_scholar">Jurnal & Artikel</button>
+    </div>
+    <div class="quick-tags">
+      <button type="button" class="tag-btn" data-query="kasus cyberbullying viral Indonesia" data-i18n="tag_1"># Kasus Viral Indonesia</button>
+      <button type="button" class="tag-btn" data-query="hukum pelaku cyberbullying UU ITE" data-i18n="tag_2"># Putusan Hukum UU ITE</button>
+      <button type="button" class="tag-btn" data-query="doxing dan cyberstalking kasus" data-i18n="tag_3"># Kasus Doxing & Stalking</button>
+      <button type="button" class="tag-btn" data-query="cyberbullying cases global impact" data-i18n="tag_4"># Global Cases</button>
+    </div>
+  </div>
+</section>
+
+<section id="hakmu">
+  <h2 data-i18n="hakmu_title">Kenali Hakmu</h2>
+  <p class="lead" data-i18n="hakmu_lead">Di Indonesia, ada beberapa dasar hukum yang berkaitan dengan cyberbullying:</p>
+  <div class="law">
+    <ul>
+      <li data-i18n="law_1">UU No. 1 Tahun 2024 tentang Perubahan Kedua atas UU ITE</li>
+      <li data-i18n="law_2">UU No. 1 Tahun 2023 tentang KUHP</li>
+      <li data-i18n="law_3">UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi</li>
+    </ul>
+  </div>
+</section>
+
+<section id="lapor">
+  <h2 data-i18n="lapor_title">Form Pelaporan</h2>
+  <p class="lead" data-i18n="lapor_lead">Isi seperlunya. Nama boleh dikosongkan. Setelah menekan tombol kirim, laporanmu akan terbuka sebagai pesan WhatsApp ke nomor kontak kami.</p>
+  <form id="f">
+    <label for="nama" data-i18n="form_nama">Nama (opsional)</label>
+    <input type="text" id="nama" autocomplete="name">
+    
+    <label for="kontak-pelapor" data-i18n="form_kontak">Kontak yang bisa dihubungi</label>
+    <input type="text" id="kontak-pelapor" autocomplete="off">
+    
+    <label for="jenis" data-i18n="form_jenis">Jenis cyberbullying yang dihadapi</label>
+    <select id="jenis">
+      <option value="Harassment">Harassment</option>
+      <option value="Cyberstalking">Cyberstalking</option>
+      <option value="Impersonation">Impersonation</option>
+      <option value="Outing">Outing</option>
+      <option value="Exclusion">Exclusion</option>
+      <option value="Lainnya / Other" data-i18n="opt_other">Lainnya / belum tahu</option>
+    </select>
+    
+    <label for="kronologi" data-i18n="form_kronologi">Kronologi kejadian</label>
+    <textarea id="kronologi" required></textarea>
+    
+    <label for="platform" data-i18n="form_platform">Platform tempat kejadian berlangsung</label>
+    <input type="text" id="platform" data-i18n-placeholder="form_platform_ph" placeholder="Contoh: Instagram, WhatsApp, TikTok">
+    
+    <label for="bukti" data-i18n="form_bukti">Bukti berupa tautan</label>
+    <input type="text" id="bukti" data-i18n-placeholder="form_bukti_ph" placeholder="Tempel tautan (opsional)">
+    
+    <label for="foto" data-i18n="form_foto">Lampirkan foto atau screenshot</label>
+    <input type="file" id="foto" accept="image/*" multiple>
+    <p class="note" id="fl" data-i18n="form_foto_note">Di HP, foto ikut terlampir saat kamu memilih WhatsApp. Di komputer, kirim fotonya manual di chat WhatsApp yang terbuka.</p>
+    
+    <fieldset>
+      <legend data-i18n="form_bantuan">Bantuan apa yang bisa kami berikan? (boleh pilih keduanya)</legend>
+      <label class="chk"><input type="checkbox" name="bantuan" value="Pendampingan Psikologis"> <span data-i18n="chk_psikolog">Pendampingan psikologis</span></label>
+      <label class="chk"><input type="checkbox" name="bantuan" value="Pendampingan Hukum"> <span data-i18n="chk_hukum">Pendampingan hukum</span></label>
+    </fieldset>
+    
+    <button class="btn" type="submit" data-i18n="form_submit">Kirim laporan</button>
+    <p class="note" data-i18n="form_pass_note">Jangan pernah mengirimkan kata sandi.</p>
+  </form>
+</section>
+
+<section id="saran">
+  <h2 data-i18n="saran_title">Kritik Dan Saran</h2>
+  <p class="lead" data-i18n="saran_lead">Ceritakan pendapatmu agar feelssafe bisa menjadi tempat yang lebih baik.</p>
+  <form id="s">
+    <label for="sn" data-i18n="saran_nama">Nama (opsional)</label>
+    <input type="text" id="sn" autocomplete="name">
+    <label for="sp" data-i18n="saran_pesan">Kritik dan saran</label>
+    <textarea id="sp" required></textarea>
+    <button class="btn" type="submit" data-i18n="saran_submit">Kirim Kritik dan Saran</button>
+  </form>
+</section>
+
+<!-- 5. PENUTUP KATA-KATA PENYEMANGAT -->
+<section id="penutup">
+  <div class="closing-card">
+    <p data-i18n="closing_body">Jangan biarkan kebencian orang lain merenggut kebahagiaanmu. Kamu berhak didengar, dihargai, dan merasa aman. Tidak apa-apa untuk terluka, tidak apa-apa untuk beristirahat, tetapi jangan pernah merasa bahwa kamu harus menghadapi semuanya sendirian.</p>
+    <p class="closing-affirmation">You are valued. You are enough. You are not alone.</p>
+    <p class="closing-sign">feelssafe — Your story matters, your safety comes first. 💗</p>
+  </div>
+</section>
+</main>
+
+<footer id="kontak">
+  <h2 data-i18n="footer_title">Butuh Bicara Langsung?</h2>
+  <p data-i18n="footer_desc">Hubungi kami di nomor ini.</p>
+  <a class="tel" href="tel:+6289514186218">+62 895-1418-6218</a>
+  <p style="margin-top:1.5rem" data-i18n="footer_tag">feelssafe — berani bersuara, bebas dari luka.</p>
+</footer>
+
+<script>
+// --- 1. SPLASH SCREEN LOGIC ---
+const splash = document.getElementById('video-splash');
+const enterBtn = document.getElementById('enter-site-btn');
+const introVideo = document.getElementById('intro-video');
+
+document.body.style.overflow = 'hidden';
+
+enterBtn.addEventListener('click', () => {
+  splash.classList.add('hidden');
+  document.body.style.overflow = '';
+  setTimeout(() => { if(introVideo) introVideo.pause(); }, 750);
+});
+
+// --- 4. BRIGHT & DARK MODE TOGGLE ---
+const themeBtn = document.getElementById('theme-toggle');
+let isLight = false;
+
+themeBtn.addEventListener('click', () => {
+  isLight = !isLight;
+  document.body.classList.toggle('light-mode', isLight);
+  updateThemeButton();
+});
+
+function updateThemeButton() {
+  themeBtn.textContent = isLight ? '🌙 Dark' : '☀️ Bright';
+}
+
+// --- 2. BILINGUAL (ID & EN) DICTIONARY ---
+const dict = {
+  id: {
+    enter_btn: "Masuk",
+    nav_kenali: "Kenali",
+    nav_kasus: "Cari Kasus",
+    nav_hakmu: "Hakmu",
+    nav_lapor: "Lapor",
+    nav_saran: "Saran",
+    nav_kontak: "Kontak",
+    hero_title: "Tempat Suaramu Merasa Aman",
+    hero_desc: "feelssafe adalah ruang yang aman dan nyaman bagi korban atau saksi cyberbullying untuk melaporkan kejadian yang dialami, dengan menjaga privasi pelapor.",
+    hero_btn1: "Laporkan sekarang",
+    hero_btn2: "Pelajari dulu",
+    kenali_title: "Kenali Cyberbullying",
+    kenali_lead: "Cyberbullying adalah tindakan perundungan yang dilakukan melalui media digital, seperti Instagram, WhatsApp, TikTok, dan platform online lainnya.",
+    jenis_title: "Jenis-Jenis",
+    jenis_1: "<b>Harassment:</b> mengirim pesan atau komentar kasar.",
+    jenis_2: "<b>Cyberstalking:</b> mengawasi atau mengganggu seseorang secara online.",
+    jenis_3: "<b>Impersonation:</b> menyamar menggunakan identitas orang lain.",
+    jenis_4: "<b>Outing:</b> menyebarkan rahasia atau informasi pribadi tanpa izin.",
+    jenis_5: "<b>Exclusion:</b> mengucilkan seseorang dari grup online.",
+    dampak_title: "Dampaknya",
+    dampak_1: "Menurunnya rasa percaya diri",
+    dampak_2: "Stres dan kecemasan",
+    dampak_3: "Gangguan kesehatan mental",
+    dampak_4: "Menarik diri dari lingkungan sosial",
+    dampak_5: "Menurunnya konsentrasi belajar",
+    cara_title: "Cara Menghadapinya",
+    cara_1: "Jangan membalas tindakan pelaku.",
+    cara_2: "Simpan bukti berupa screenshot.",
+    cara_3: "Blokir dan laporkan akun pelaku.",
+    cara_4: "Ceritakan kepada orang terpercaya.",
+    cara_5: "Cari bantuan jika diperlukan.",
+    kasus_title: "Telusuri Kasus Cyberbullying",
+    kasus_lead: "Pelajari dan cari referensi kasus cyberbullying yang pernah terjadi dari portal berita terpercaya maupun jurnal akademik.",
+    kasus_label: "Kata kunci pencarian kasus",
+    kasus_ph: "Contoh: kasus cyberbullying remaja Indonesia...",
+    btn_news: "Cari Berita",
+    btn_scholar: "Jurnal & Artikel",
+    tag_1: "# Kasus Viral Indonesia",
+    tag_2: "# Putusan Hukum UU ITE",
+    tag_3: "# Kasus Doxing & Stalking",
+    tag_4: "# Global Cases",
+    hakmu_title: "Kenali Hakmu",
+    hakmu_lead: "Di Indonesia, ada beberapa dasar hukum yang berkaitan dengan cyberbullying:",
+    law_1: "UU No. 1 Tahun 2024 tentang Perubahan Kedua atas UU ITE",
+    law_2: "UU No. 1 Tahun 2023 tentang KUHP",
+    law_3: "UU No. 27 Tahun 2022 tentang Pelindungan Data Pribadi",
+    lapor_title: "Form Pelaporan",
+    lapor_lead: "Isi seperlunya. Nama boleh dikosongkan. Setelah menekan tombol kirim, laporanmu akan terbuka sebagai pesan WhatsApp ke nomor kontak kami.",
+    form_nama: "Nama (opsional)",
+    form_kontak: "Kontak yang bisa dihubungi",
+    form_jenis: "Jenis cyberbullying yang dihadapi",
+    opt_other: "Lainnya / belum tahu",
+    form_kronologi: "Kronologi kejadian",
+    form_platform: "Platform tempat kejadian berlangsung",
+    form_platform_ph: "Contoh: Instagram, WhatsApp, TikTok",
+    form_bukti: "Bukti berupa tautan",
+    form_bukti_ph: "Tempel tautan (opsional)",
+    form_foto: "Lampirkan foto atau screenshot",
+    form_foto_note: "Di HP, foto ikut terlampir saat kamu memilih WhatsApp. Di komputer, kirim fotonya manual di chat WhatsApp yang terbuka.",
+    form_bantuan: "Bantuan apa yang bisa kami berikan? (boleh pilih keduanya)",
+    chk_psikolog: "Pendampingan psikologis",
+    chk_hukum: "Pendampingan hukum",
+    form_submit: "Kirim laporan",
+    form_pass_note: "Jangan pernah mengirimkan kata sandi.",
+    saran_title: "Kritik Dan Saran",
+    saran_lead: "Ceritakan pendapatmu agar feelssafe bisa menjadi tempat yang lebih baik.",
+    saran_nama: "Nama (opsional)",
+    saran_pesan: "Kritik dan saran",
+    saran_submit: "Kirim Kritik dan Saran",
+    closing_body: "Jangan biarkan kebencian orang lain merenggut kebahagiaanmu. Kamu berhak didengar, dihargai, dan merasa aman. Tidak apa-apa untuk terluka, tidak apa-apa untuk beristirahat, tetapi jangan pernah merasa bahwa kamu harus menghadapi semuanya sendirian.",
+    footer_title: "Butuh Bicara Langsung?",
+    footer_desc: "Hubungi kami di nomor ini.",
+    footer_tag: "feelssafe — berani bersuara, bebas dari luka."
+  },
+  en: {
+    enter_btn: "Enter",
+    nav_kenali: "Learn",
+    nav_kasus: "Search Cases",
+    nav_hakmu: "Your Rights",
+    nav_lapor: "Report",
+    nav_saran: "Feedback",
+    nav_kontak: "Contact",
+    hero_title: "Where Your Voice Feels Safe",
+    hero_desc: "feelssafe is a safe and comforting space for victims or witnesses of cyberbullying to report incidents while protecting reporter privacy.",
+    hero_btn1: "Report now",
+    hero_btn2: "Learn first",
+    kenali_title: "Understand Cyberbullying",
+    kenali_lead: "Cyberbullying is bullying that takes place over digital devices and platforms such as Instagram, WhatsApp, TikTok, and online communities.",
+    jenis_title: "Types",
+    jenis_1: "<b>Harassment:</b> sending offensive or abusive messages and comments.",
+    jenis_2: "<b>Cyberstalking:</b> monitoring, tracking, or intimidating someone online.",
+    jenis_3: "<b>Impersonation:</b> pretending to be someone else using their identity.",
+    jenis_4: "<b>Outing:</b> sharing someone's secrets or private data without consent.",
+    jenis_5: "<b>Exclusion:</b> intentionally leaving someone out of an online group.",
+    dampak_title: "Impacts",
+    dampak_1: "Decreased self-esteem and confidence",
+    dampak_2: "Stress and chronic anxiety",
+    dampak_3: "Mental health struggles",
+    dampak_4: "Social withdrawal and isolation",
+    dampak_5: "Decline in academic focus",
+    cara_title: "How to Cope",
+    cara_1: "Do not retaliate or respond to the bully.",
+    cara_2: "Save evidence such as screenshots and links.",
+    cara_3: "Block and report the perpetrator's account.",
+    cara_4: "Talk to a trusted friend, parent, or counselor.",
+    cara_5: "Seek professional help when needed.",
+    kasus_title: "Explore Past Cyberbullying Cases",
+    kasus_lead: "Search and learn from documented cyberbullying cases across trusted news outlets and academic publications.",
+    kasus_label: "Case search keywords",
+    kasus_ph: "Example: cyberbullying legal cases...",
+    btn_news: "Search News",
+    btn_scholar: "Journals & Articles",
+    tag_1: "# Viral Cases Indonesia",
+    tag_2: "# ITE Law Verdicts",
+    tag_3: "# Doxing & Stalking Cases",
+    tag_4: "# Global Cases",
+    hakmu_title: "Know Your Rights",
+    hakmu_lead: "In Indonesia, several legal frameworks protect victims against cyberbullying:",
+    law_1: "Law No. 1 of 2024 (Second Amendment to the Electronic Information & Transactions Law / UU ITE)",
+    law_2: "Law No. 1 of 2023 (Indonesian Criminal Code / KUHP)",
+    law_3: "Law No. 27 of 2022 (Personal Data Protection Law)",
+    lapor_title: "Report Form",
+    lapor_lead: "Fill in only what you're comfortable sharing. Your name is optional. Clicking submit opens a pre-filled WhatsApp message to our contact.",
+    form_nama: "Name (optional)",
+    form_kontak: "Contact info (how we can reach you)",
+    form_jenis: "Type of cyberbullying experienced",
+    opt_other: "Other / not sure",
+    form_kronologi: "Chronology of the incident",
+    form_platform: "Platform where it happened",
+    form_platform_ph: "Example: Instagram, WhatsApp, TikTok",
+    form_bukti: "Evidence link",
+    form_bukti_ph: "Paste link (optional)",
+    form_foto: "Attach photos or screenshots",
+    form_foto_note: "On mobile, photos attach automatically when sharing to WhatsApp. On desktop, attach them manually in the opened chat.",
+    form_bantuan: "How can we help you? (you may select both)",
+    chk_psikolog: "Psychological support",
+    chk_hukum: "Legal assistance",
+    form_submit: "Send report",
+    form_pass_note: "Never share your passwords.",
+    saran_title: "Critique & Suggestions",
+    saran_lead: "Share your thoughts to help make feelssafe a better safe space.",
+    saran_nama: "Name (optional)",
+    saran_pesan: "Your message",
+    saran_submit: "Send Feedback",
+    closing_body: "Don't let other people's hatred steal your happiness. You deserve to be heard, valued, and safe. It is okay to hurt, it is okay to rest, but never feel like you have to face everything alone.",
+    footer_title: "Need to Talk Directly?",
+    footer_desc: "Reach out to us on this number.",
+    footer_tag: "feelssafe — speak up bravely, free from hurt."
+  }
+};
+
+let currentLang = 'id';
+const langBtn = document.getElementById('lang-toggle');
+
+langBtn.addEventListener('click', () => {
+  currentLang = currentLang === 'id' ? 'en' : 'id';
+  document.documentElement.lang = currentLang;
+  langBtn.textContent = currentLang === 'id' ? 'EN' : 'ID';
+  applyLanguage();
+});
+
+function applyLanguage() {
+  const t = dict[currentLang];
+  document.querySelectorAll('[data-i18n]').forEach(el => {
+    const key = el.getAttribute('data-i18n');
+    if (t[key]) el.innerHTML = t[key];
+  });
+  document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+    const key = el.getAttribute('data-i18n-placeholder');
+    if (t[key]) el.setAttribute('placeholder', t[key]);
+  });
+}
+
+// --- 3. EXTERNAL CASE SEARCH LOGIC ---
+const caseInput = document.getElementById('case-query');
+
+function openExternalSearch(type) {
+  const defaultQuery = currentLang === 'id' ? 'kasus cyberbullying' : 'cyberbullying cases';
+  const q = encodeURIComponent(caseInput.value.trim() || defaultQuery);
+  const url = type === 'scholar'
+    ? `https://scholar.google.com/scholar?q=${q}`
+    : `https://news.google.com/search?q=${q}&hl=${currentLang === 'id' ? 'id' : 'en-US'}`;
+  window.open(url, '_blank', 'noopener,noreferrer');
+}
+
+document.getElementById('btn-search-news').addEventListener('click', () => openExternalSearch('news'));
+document.getElementById('btn-search-scholar').addEventListener('click', () => openExternalSearch('scholar'));
+caseInput.addEventListener('keypress', (e) => {
+  if (e.key === 'Enter') openExternalSearch('news');
+});
+
+document.querySelectorAll('.tag-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    caseInput.value = btn.getAttribute('data-query');
+    openExternalSearch('news');
+  });
+});
+
+// --- WHATSAPP FORM HANDLERS ---
+document.querySelector('.tel').setAttribute('href','tel:+6289514186218');
+
+document.getElementById('f').addEventListener('submit',function(e){
+  e.preventDefault();
+  var v=function(id){return document.getElementById(id).value.trim()||'-'};
+  var b=[].map.call(document.querySelectorAll('input[name=bantuan]:checked'),function(x){return x.value}).join(', ')||'-';
+  var t = currentLang === 'id'
+    ? '*Laporan feelssafe*\nNama: '+v('nama')+'\nKontak: '+v('kontak-pelapor')+'\nJenis: '+document.getElementById('jenis').value+'\nPlatform: '+v('platform')+'\nKronologi: '+v('kronologi')+'\nBukti: '+v('bukti')+'\nBantuan: '+b
+    : '*feelssafe Report*\nName: '+v('nama')+'\nContact: '+v('kontak-pelapor')+'\nType: '+document.getElementById('jenis').value+'\nPlatform: '+v('platform')+'\nChronology: '+v('kronologi')+'\nEvidence: '+v('bukti')+'\nSupport needed: '+b;
+  var fs=[].slice.call(document.getElementById('foto').files);
+  if(fs.length&&navigator.canShare&&navigator.canShare({files:fs})){navigator.share({files:fs,text:t}).catch(function(){});return;}
+  if(fs.length) t += currentLang === 'id' ? '\n(Foto bukti: '+fs.length+' file, dikirim terpisah di chat ini)' : '\n(Photo evidence: '+fs.length+' file(s), sent separately in this chat)';
+  window.open('https://wa.me/6289514186218?text='+encodeURIComponent(t),'_blank','noopener');
+});
+
+document.getElementById('s').addEventListener('submit',function(e){
+  e.preventDefault();
+  var n=document.getElementById('sn').value.trim()||'-';
+  var t = currentLang === 'id'
+    ? '*Kritik dan saran feelssafe*\nNama: '+n+'\nPesan: '+document.getElementById('sp').value.trim()
+    : '*feelssafe Feedback*\nName: '+n+'\nMessage: '+document.getElementById('sp').value.trim();
+  window.open('https://wa.me/6289514186218?text='+encodeURIComponent(t),'_blank','noopener');
+});
+
+document.getElementById('foto').addEventListener('change',function(){
+  if(this.files.length){
+    document.getElementById('fl').textContent = currentLang === 'id'
+      ? this.files.length+' foto dipilih.'
+      : this.files.length+' photo(s) selected.';
+  }
+});
+</script>
+</body>
+</html>
